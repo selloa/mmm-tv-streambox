@@ -1,197 +1,197 @@
 # mmm-tv-streambox
 
-This program takes an episode from our **Maniac Mansion Mania** longplay list (on YouTube) and **re-streams it to your Twitch channel**—without opening OBS. It is built for the community: the longplays are **our** channel’s videos, and the games are **non-commercial fan works** the scene has shared for many years.
+Dieses Programm nimmt eine Folge aus unserer **Maniac-Mansion-Mania**-Longplay-Liste (auf YouTube) und **streamt sie erneut auf euren Twitch-Kanal** — ohne OBS zu öffnen. Es ist für die Community gedacht: Die Longplays sind **unsere** Kanalvideos, und die Spiele sind **nicht-kommerzielle Fan-Werke**, die die Szene seit vielen Jahren teilt.
 
-The guide below is written for **Windows** and for people who are **not** full-time developers. If you follow the steps in order, you should get from “I have the folder” to “I’m live on Twitch.”
+Die Anleitung unten ist für **Windows** und für Menschen geschrieben, die **keine** Vollzeit-Entwickler sind. Wenn ihr die Schritte der Reihe nach macht, solltet ihr vom Stand „Ich habe den Ordner“ bis zu „Ich bin live auf Twitch“ kommen.
 
 ---
 
-## Quick start for Windows (step by step)
+## Schnellstart unter Windows (Schritt für Schritt)
 
-### What you need installed first (three free tools)
+### Was ihr zuerst installieren müsst (drei kostenlose Tools)
 
-The streambox program does not replace these; it **uses** them in the background.
+Das Streambox-Programm ersetzt diese nicht; es **nutzt** sie im Hintergrund.
 
-1. **Python 3.10 or newer**  
+1. **Python 3.10 oder neuer**  
    - Download: [https://www.python.org/downloads/](https://www.python.org/downloads/)  
-   - During setup, **turn on** the option **“Add python.exe to PATH”** (wording may vary slightly). That lets you type `python` in PowerShell.  
-   - After installing, **close and reopen** PowerShell, then check:
+   - Bei der Installation die Option **„Add python.exe to PATH“** (oder ähnlich) **aktivieren**. Dann könnt ihr `python` in PowerShell eingeben.  
+   - Nach der Installation PowerShell **schließen und neu öffnen**, dann prüfen:
      ```powershell
      python --version
      ```
-     You should see something like `Python 3.12.x`. If Windows says it doesn’t recognize `python`, reinstall Python and make sure the PATH option is checked.
+     Es sollte etwa `Python 3.12.x` erscheinen. Wenn Windows `python` nicht erkennt: Python neu installieren und sicherstellen, dass die PATH-Option aktiv ist.
 
 2. **FFmpeg**  
-   - This handles video/audio encoding for Twitch.  
-   - Easiest for many people: install with **winget** (built into Windows 10/11). In PowerShell:
+   - Kümmert sich um Video-/Audio-Encoding für Twitch.  
+   - Für viele am einfachsten: Installation mit **winget** (in Windows 10/11 eingebaut). In PowerShell:
      ```powershell
      winget install --id Gyan.FFmpeg
      ```
-   - If that command fails, search the web for **“FFmpeg Windows download”** and use a **trusted** build (for example the official site [ffmpeg.org](https://ffmpeg.org/download.html))—the goal is that `ffmpeg` works in a new PowerShell window:
+     Wenn das nicht klappt: Im Netz nach **„FFmpeg Windows download“** suchen und einen **vertrauenswürdigen** Build nutzen (z. B. die offizielle Seite [ffmpeg.org](https://ffmpeg.org/download.html)) — Ziel ist, dass `ffmpeg` in einem **neuen** PowerShell-Fenster funktioniert:
      ```powershell
      ffmpeg -version
      ```
 
 3. **yt-dlp**  
-   - This downloads the YouTube video for the episode you pick.  
+   - Lädt das YouTube-Video der gewählten Folge herunter.  
    - In PowerShell:
      ```powershell
      python -m pip install -U yt-dlp
      ```
-   - Check:
+   - Prüfen:
      ```powershell
      yt-dlp --version
      ```
 
 ---
 
-### Step 1: Put the streambox folder on your PC
+### Schritt 1: Streambox-Ordner auf den PC legen
 
-- If you received a **ZIP** of the project: extract it somewhere easy to find, for example:
-  `C:\Users\YourName\Desktop\mmm-tv-streambox`
-- The folder must contain at least:
-  - a `source` folder with `vod_index.csv` inside it
-  - the `streambox` code folder and `pyproject.toml`
+- Wenn ihr ein **ZIP** des Projekts habt: Irgendwo entpacken, wo ihr es wiederfindet, z. B.:  
+  `C:\Users\EuerName\Desktop\mmm-tv-streambox`
+- Der Ordner sollte mindestens enthalten:
+  - einen Ordner `source` mit `vod_index.csv`
+  - den Code-Ordner `streambox` und die Datei `pyproject.toml`
 
-Remember this path—you will open PowerShell **in this folder** later.
-
----
-
-### Step 2: Find your Twitch stream key (in a normal web browser)
-
-Use **Google Chrome, Edge, or Firefox on your computer** (not the Twitch phone app for this step).
-
-1. Go to [https://www.twitch.tv](https://www.twitch.tv) and **log in** to the account that **owns the channel** you want to stream to.
-2. Click your **profile picture** (top-right).
-3. Click **Creator Dashboard**.
-4. In the **left menu**, open **Settings**, then click **Stream**.
-5. Find **Primary Stream key** (sometimes under “Stream key & preferences”).
-6. Click **Show** (Twitch may ask you to confirm—this is normal).
-7. Click **Copy** so the key is on your clipboard.
-
-**Important in plain language:**
-
-- The stream key is like a **password**. Anyone who has it can **send a live stream to your channel**.  
-- **Do not** paste it in Discord, email, screenshots, or stream chat.  
-- If you think someone saw it: on the same Twitch page, use **Reset** to get a new key, then update your `.env` file (next step).
+Merkt euch diesen Pfad — später öffnet ihr PowerShell **in genau diesem Ordner**.
 
 ---
 
-### Step 3: Save the key where the tool can read it
+### Schritt 2: Twitch-Streamschlüssel finden (im normalen Webbrowser)
 
-1. Open your **streambox** folder in File Explorer.
-2. Find the file named **`.env.example`**.  
-3. **Copy** it and **rename the copy** to **`.env`** (exactly that name: dot, then `env`, no `.txt` on the end).  
-   - If Windows hides “.txt”, see the tip below.
-4. Right-click **`.env`** → **Open with** → **Notepad** (or your usual text editor).
-5. Find the line that looks like:
+Nutzt **Chrome, Edge oder Firefox am PC** (für diesen Schritt nicht die Twitch-App auf dem Handy).
+
+1. Geht zu [https://www.twitch.tv](https://www.twitch.tv) und **meldet euch an** mit dem Account, der den Kanal **besitzt**, auf den ihr streamen wollt.
+2. Oben rechts auf euer **Profilbild** klicken.
+3. **Creator Dashboard** öffnen.
+4. Im **linken Menü** unter **Einstellungen** den Punkt **Stream** wählen.
+5. **Primären Stream-Schlüssel** suchen (manchmal unter „Stream key“ o. Ä.).
+6. **Anzeigen** klicken (Twitch kann eine Bestätigung verlangen — normal).
+7. **Kopieren**, damit der Schlüssel in der Zwischenablage liegt.
+
+**Wichtig in einfachen Worten:**
+
+- Der Stream-Schlüssel ist wie ein **Passwort**. Wer ihn hat, kann **einen Livestream auf euren Kanal schicken**.  
+- **Nicht** in Discord, E-Mail, Screenshots oder den Chat posten.  
+- Wenn jemand ihn gesehen haben könnte: Auf derselben Twitch-Seite **Zurücksetzen** für einen neuen Schlüssel, dann die `.env`-Datei anpassen (nächster Schritt).
+
+---
+
+### Schritt 3: Schlüssel speichern, wo das Tool ihn liest
+
+1. Euren **Streambox**-Ordner im Explorer öffnen.
+2. Die Datei **`.env.example`** suchen.  
+3. **Kopieren** und die Kopie in **`.env`** **umbenennen** (genau so: Punkt, dann `env`, **kein** `.txt` am Ende).  
+   - Wenn Windows „.txt“ versteckt, siehe Tipp unten.
+4. Rechtsklick auf **`.env`** → **Öffnen mit** → **Editor** (oder euer üblicher Texteditor).
+5. Die Zeile finden, die so aussieht:
    ```text
    TWITCH_STREAM_KEY=
    ```
-6. **After** the `=` sign, **paste** your stream key **with no spaces** and **no quotes**:
+6. **Hinter** dem `=` den Stream-Schlüssel **ohne Leerzeichen** und **ohne Anführungszeichen** einfügen:
    ```text
-   TWITCH_STREAM_KEY=paste_your_key_here
+   TWITCH_STREAM_KEY=hier_euren_schluessel_einfuegen
    ```
-7. Save the file (**Ctrl+S**) and close Notepad.
+7. Datei speichern (**Strg+S**) und Editor schließen.
 
-**If you can’t name a file `.env`:**  
-Save as `env` in Notepad, then in File Explorer rename it to `.env` (confirm if Windows warns you about changing the extension).
+**Wenn `.env` nicht als Name geht:**  
+Im Editor als `env` speichern, im Explorer dann in `.env` umbenennen (Hinweis von Windows zur Dateiendung bestätigen).
 
 ---
 
-### Step 4: Install the streambox program (one time per folder)
+### Schritt 4: Streambox installieren (einmal pro Ordner)
 
-1. Open your **streambox** folder in File Explorer.
-2. Click the **address bar** at the top, type `powershell`, press **Enter**.  
-   A blue PowerShell window opens **already pointing at** that folder.
-3. Run:
+1. **Streambox**-Ordner im Explorer öffnen.
+2. Oben in die **Adressleiste** klicken, `powershell` eintippen, **Enter**.  
+   Ein blaues PowerShell-Fenster öffnet sich **bereits in diesem Ordner**.
+3. Ausführen:
    ```powershell
    python -m pip install -e .
    ```
-   Wait until it finishes without errors.
+   Warten, bis es ohne Fehler durch ist.
 
 ---
 
-### Step 5: Optional quick test (does not go live to Twitch)
+### Schritt 5: Optionaler Kurztest (geht nicht wirklich live zu Twitch)
 
-This checks that the episode list and commands work. **You do not need a stream key in `.env` for this.**
+Prüft, ob die Episodenliste und die Befehle funktionieren. **Für diesen Test braucht ihr keinen Stream-Schlüssel in `.env`.**
 
 ```powershell
 python -m streambox run --random --dry-run
 ```
 
-You should see text including `random pick:` and `catalog_id=…`. To test **one fixed** episode instead:
+Ihr solltet Text mit `random pick:` und `catalog_id=…` sehen. Zum Testen einer **festen** Folge:
 
 ```powershell
 python -m streambox run --catalog-id EP-001 --dry-run
 ```
 
-If you see an error about “Catalog not found”, make sure PowerShell’s current folder is the **streambox** folder (the one that contains `source`).
+Meldung „Catalog not found“: PowerShell muss im **Streambox**-Ordner stehen (der `source` enthält), oder ihr nutzt den vollen Pfad zur CSV (fortgeschritten).
 
 ---
 
-### Step 6: Start a real stream to Twitch
+### Schritt 6: Echten Stream zu Twitch starten
 
-1. Make sure **Step 3** is done: `.env` contains your real `TWITCH_STREAM_KEY=...`.
-2. Open PowerShell **in the streambox folder** (same trick as Step 4: address bar → type `powershell`).
-3. Run **one episode you choose**, for example episode 1:
+1. **Schritt 3** erledigt: In `.env` steht euer echter `TWITCH_STREAM_KEY=...`.
+2. PowerShell **im Streambox-Ordner** (wie Schritt 4: Adressleiste → `powershell`).
+3. **Eine gewählte Folge**, z. B. Folge 1:
    ```powershell
    python -m streambox run --catalog-id EP-001
    ```
 
-   Or stream a **random** episode from the list (only rows that have a YouTube link are considered):
+   Oder eine **zufällige** Folge aus der Liste (nur Zeilen mit YouTube-Link zählen):
    ```powershell
    python -m streambox run --random
    ```
-   The window will print a line like `random pick: catalog_id=EP-042 …` so you know which one started.
+   In der Ausgabe steht etwa `random pick: catalog_id=EP-042 …`, damit ihr wisst, was gestartet wurde.
 
-4. **Play many episodes back-to-back (optional)** — same order as your spreadsheet (“marathon”), or keep picking at random:
+4. **Viele Folgen nacheinander (optional)** — gleiche Reihenfolge wie die Tabelle („Marathon“) oder weiter zufällig:
 
-   Specific start, **then EP-003, EP-004, …** and after the **last** row wraps to the **first** playable row:
+   Fester Start, **dann EP-003, EP-004, …** und nach der **letzten** Zeile Sprung zur **ersten** spielbaren Zeile:
 
    ```powershell
    python -m streambox run --catalog-id EP-003 --playlist
    ```
 
-   Random first pick, **then another random** each time a video finishes successfully:
+   Erster Zufall, **danach jedes Mal ein neuer Zufall**, wenn ein Video **erfolgreich** durch ist:
 
    ```powershell
    python -m streambox run --random --playlist
    ```
 
-   `--playlist` is ignored with `--dry-run` (dry-run stays a single preview). **Ctrl+C** stops between episodes once the current encode has ended (or interrupts the relay run like before).
+   `--playlist` wird mit `--dry-run` ignoriert (Dry-Run bleibt eine Vorschau). **Strg+C** stoppt zwischen den Folgen, wenn das aktuelle Encoding fertig ist (oder unterbricht den Lauf wie gewohnt).
 
-**Episode numbers:** `EP-001`, `EP-002`, etc. match the **catalog_id** column in `source\vod_index.csv`. Change the id after `--catalog-id` to pick a specific episode—or use **`--random`** instead of **`--catalog-id`** (don’t pass both).
+**Episodennummern:** `EP-001`, `EP-002` usw. entsprechen der Spalte **catalog_id** in `source\vod_index.csv`. `--catalog-id` anpassen für eine bestimmte Folge — oder **`--random`** statt **`--catalog-id`** (nicht beides zusammen).
 
-**Stopping:** With **`--playlist`**, runs continue until FFmpeg or yt‑dlp fails, or you press **Ctrl+C** between episodes (or interrupt the encode in progress). Without **`--playlist`**, the relay stops after one episode—or use **Ctrl+C** anytime.
+**Stoppen:** Mit **`--playlist`** läuft es, bis FFmpeg oder yt-dlp scheitern oder ihr **Strg+C** zwischen Folgen drückt (oder den aktuellen Encode unterbrecht). Ohne **`--playlist`** endet der Relay nach einer Folge — **Strg+C** geht jederzeit.
 
-**Interrupt:** press **Ctrl+C** in PowerShell.
-
----
-
-### If something goes wrong (common cases)
-
-| What you see | What to try |
-|----------------|-------------|
-| `python` is not recognized | Install Python with **Add to PATH**, then **new** PowerShell window. |
-| `ffmpeg` is not recognized | Install FFmpeg, then **new** PowerShell window. |
-| `Catalog not found` | Run PowerShell from **inside** the streambox folder (where `source` lives), or use your full path to the CSV (advanced). |
-| `TWITCH_STREAM_KEY is required` | Open `.env`, ensure the key is on the `TWITCH_STREAM_KEY=` line with no spaces around `=`. |
-| Stream is wrong video / “other episode” | This project **normalizes** YouTube links and uses **`--no-playlist`** so playlist links in the spreadsheet don’t switch videos. Update to the latest streambox if you’re on an old copy. |
-| Computer too slow / stutter | Try file mode: set `RELAY_MODE=file` in `.env`, or ask a helper to lower quality (see **Configuration** later in this file). |
-
-Still stuck? Copy the **error message text** (not your stream key) and ask in your community channel.
+**Abbrechen:** **Strg+C** in PowerShell.
 
 ---
 
-## Stream title & go-live text (from the spreadsheet)
+### Wenn etwas schiefgeht (typische Fälle)
 
-Every time you run the tool (including `--dry-run`), it **builds two strings** from the **same episode row** in `vod_index.csv`:
+| Was ihr seht | Was ihr versucht |
+|----------------|------------------|
+| `python` wird nicht erkannt | Python mit **PATH** installieren, dann **neues** PowerShell-Fenster. |
+| `ffmpeg` wird nicht erkannt | FFmpeg installieren, dann **neues** PowerShell-Fenster. |
+| `Catalog not found` | PowerShell **im** Streambox-Ordner starten (wo `source` liegt), oder vollen CSV-Pfad nutzen (fortgeschritten). |
+| `TWITCH_STREAM_KEY is required` | `.env` öffnen: Schlüssel in der Zeile `TWITCH_STREAM_KEY=` ohne Leerzeichen um `=`. |
+| Falscher Stream / „andere Folge“ | Dieses Projekt **normalisiert** YouTube-Links und nutzt **`--no-playlist`**, damit Playlist-Links in der Tabelle nicht die Videos wechseln. Auf die neueste Streambox-Version aktualisieren, falls ihr eine alte Kopie habt. |
+| PC zu langsam / Ruckeln | Dateimodus versuchen: `RELAY_MODE=file` in `.env`, oder Hilfe beim Qualitäts-Tuning (**Konfiguration** weiter unten). |
 
-1. **Stream title** — Twitch’s broadcast title field (shown on your channel browse page).
-2. **Go-live promo text** — plain text meant for copying into Twitch’s **“notify followers when I go live”** style messaging (whatever your workflow uses—phone app prompt, Creator sidebar, etc.).
+Immer noch fest? Die **Fehlermeldung** kopieren (**nicht** den Stream-Schlüssel) und in eurem Community-Kanal nachfragen.
 
-You will always see something like:
+---
+
+## Streamtitel & Go-Live-Text (aus der Tabelle)
+
+Bei jedem Lauf des Tools (auch mit `--dry-run`) werden **zwei Texte** aus der **gleichen Episodenzeile** in `vod_index.csv` gebaut:
+
+1. **Streamtitel** — das Broadcast-Titel-Feld von Twitch (erscheint auf der Kanal-/Browse-Seite).
+2. **Go-Live-Promotext** — Klartext zum Kopieren für **„Follower benachrichtigen, wenn ich live gehe“** (je nach Workflow: App-Hinweis, Creator-Seitenleiste usw.).
+
+Es erscheint immer etwas in der Art:
 
 ```text
 === Twitch stream info (from catalog) ===
@@ -200,124 +200,124 @@ go_live_notification_text:
 ...
 ```
 
-**Saved file:** By default it also saves both strings to **`%TEMP%\mmm-tv-streambox\last_twitch_promo.txt`** (full path prints in PowerShell like `wrote promo copy:`). Share that folder with collaborators if they need the wording without scrolling the console.
+**Gespeicherte Datei:** Standardmäßig landen beide Texte auch in **`%TEMP%\mmm-tv-streambox\last_twitch_promo.txt`** (der volle Pfad erscheint in PowerShell als `wrote promo copy:`). Den Ordner könnt ihr teilen, wenn andere den Wortlaut brauchen, ohne die Konsole zu scrollen.
 
-**Automatic title on Twitch (optional — needs extra setup):** If you want the **broadcast title alone** to sync into Twitch via the official **[Helix API](https://dev.twitch.tv/docs/api/reference#modify-channel-information)** before FFmpeg starts:
+**Automatischer Titel auf Twitch (optional — extra Setup):** Soll sich **nur der Broadcast-Titel** vor dem FFmpeg-Start über die offizielle **[Helix-API](https://dev.twitch.tv/docs/api/reference#modify-channel-information)** mit Twitch synchronisieren:
 
-1. Log in at [dev.twitch.tv](https://dev.twitch.tv/) and register a Developer **Application**. Note the **Client ID**.
-2. Create an **OAuth user token** for your broadcast account that includes **`channel:manage:broadcast`**. Twitch documents several flows—the [authentication guide](https://dev.twitch.tv/docs/authentication/) is authoritative. Tokens are sensitive; treat them almost like passwords.
-3. Put in `.env`:
+1. Bei [dev.twitch.tv](https://dev.twitch.tv/) anmelden und eine Developer-**Application** anlegen. Die **Client ID** notieren.
+2. Einen **OAuth-User-Token** für euren Stream-Account erzeugen mit der Berechtigung **`channel:manage:broadcast`**. Twitch beschreibt mehrere Wege — die [Authentifizierungs-Doku](https://dev.twitch.tv/docs/authentication/) ist maßgeblich. Token geheim halten; fast wie ein Passwort behandeln.
+3. In `.env` eintragen:
    ```text
-   TWITCH_CLIENT_ID=your_client_id
-   TWITCH_ACCESS_TOKEN=oauth_token_from_step_2
+   TWITCH_CLIENT_ID=eure_client_id
+   TWITCH_ACCESS_TOKEN=oauth_token_aus_schritt_2
    ```
 
-If those two are absent, streaming still works—you would **copy/paste** the printed title into Twitch manually.
+   Fehlen die beiden, funktioniert Streaming trotzdem — ihr **kopiert** den ausgegebenen Titel dann manuell nach Twitch.
 
-**Go-live follower notification caveat:** Twitch’s **public REST API** exposes **Modify Channel Information** (`title`, category / `game_id`, etc.). It does **not** document a stable field matching the follower **custom “notification when going live”** body in all clients (that UX is partly product-side). The tool therefore **writes the intended text into the promo file / console**, and optionally **writes the broadcast title**, so you paste the follower message where Twitch allows—or pass it onward to bots later.
+**Hinweis Go-Live-Followerbenachrichtigung:** Die **öffentliche REST-API** von Twitch bietet **Modify Channel Information** (`title`, Kategorie / `game_id`, usw.). Ein **stabiles API-Feld** für den genauen **benutzerdefinierten Follower-„Go-Live“-Text** in allen Clients ist **nicht** überall dokumentiert (Teil Produkt/UI). Das Tool schreibt den **gewollten Text** deshalb in die Promo-Datei / Konsole und setzt optional den **Broadcast-Titel**, damit ihr die Follower-Nachricht dort einfügt, wo Twitch es erlaubt — oder sie später an Bots weitergebt.
 
-Customize wording via templates in `.env` (defaults are sensible if omitted). Placeholders `{catalog_id}` `{title}` `{authors}` `{category}` `{release_date}` `{wiki_url}` `{download_url}`. Twitch titles clamp to **`TWITCH_TITLE_MAX_CHARS`** (default **140**). See [`.env.example`](.env.example).
-
----
-
-## Technical overview (what’s happening)
-
-Headless relay: **YouTube (yt-dlp)** → **FFmpeg (encode)** → **Twitch (RTMP)**. No OBS window.
-
-### Stream-through (default)
-
-```text
-youtube_longplay URL  →  yt-dlp (stdout / pipe)  →  FFmpeg (encode)  →  RTMP  →  Twitch ingest
-```
-
-### File mode (optional)
-
-```text
-youtube_longplay URL  →  yt-dlp  →  temp file  →  FFmpeg -realtime …  →  RTMP  →  Twitch ingest
-```
-
-Twitch generally expects **H.264 + AAC**. YouTube often serves other formats, so FFmpeg **re-encodes**. Long episodes can be heavy on the CPU—**wired internet** helps.
+Texte über Vorlagen in `.env` anpassen (Standard ist sinnvoll, wenn ihr nichts setzt). Platzhalter: `{catalog_id}` `{title}` `{authors}` `{category}` `{release_date}` `{wiki_url}` `{download_url}`. Titel werden auf **`TWITCH_TITLE_MAX_CHARS`** begrenzt (Standard **140**). Siehe [`.env.example`](.env.example).
 
 ---
 
-## Install (technical summary)
+## Technischer Überblick (was passiert)
+
+Kopfloser Relay: **YouTube (yt-dlp)** → **FFmpeg (Encode)** → **Twitch (RTMP)**. Kein OBS-Fenster.
+
+### Stream-Through (Standard)
+
+```text
+youtube_longplay-URL  →  yt-dlp (stdout / Pipe)  →  FFmpeg (Encode)  →  RTMP  →  Twitch-Ingest
+```
+
+### Dateimodus (optional)
+
+```text
+youtube_longplay-URL  →  yt-dlp  →  Temp-Datei  →  FFmpeg -realtime …  →  RTMP  →  Twitch-Ingest
+```
+
+Twitch erwartet in der Regel **H.264 + AAC**. YouTube liefert oft andere Formate, daher **re-encodiert** FFmpeg. Lange Folgen sind CPU-lastig — **Kabel-Internet** beim Upload hilft.
+
+---
+
+## Installation (technische Kurzfassung)
 
 - **Python** 3.10+
-- **[FFmpeg](https://ffmpeg.org/)** available as `ffmpeg` in PowerShell
+- **[FFmpeg](https://ffmpeg.org/)** als `ffmpeg` in PowerShell verfügbar
 - **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** (`python -m pip install -U yt-dlp`)
 
-From the project folder:
+Im Projektordner:
 
 ```text
 pip install -e ".[dev]"
 ```
 
-Editable install `.` is enough for daily use; `".[dev]"` adds pytest for developers.
+Die editierbare Installation `.` reicht für den Alltag; `".[dev]"` ergänzt pytest für Entwickler.
 
-Prefer:
+Empfehlung:
 
 ```text
 python -m streambox --help
 ```
 
-so you never depend on Windows finding the `Scripts` folder.
+So seid ihr nicht von Windows‘ `Scripts`-Ordner abhängig.
 
-YouTube URLs in the spreadsheet that bundle a **`list=` playlist** query are stripped to **one video id**, and yt-dlp always runs **`--no-playlist`** (this is unrelated to Streambox **`--playlist` autoplay**, which chains episodes after another).
+YouTube-URLs in der Tabelle mit **`list=`**-Playlist werden auf **eine Video-ID** gekürzt; yt-dlp läuft immer mit **`--no-playlist`** (das ist etwas anderes als Streambox-**`--playlist`**-Autoplay, das Folgen aneinanderreiht).
 
 ---
 
-## Run (CLI reference)
+## Ausführen (CLI-Kurzreferenz)
 
-You **either** pick an episode **`--catalog-id EP-042`** **`or`** ask for **`--random`**. Those two choices cannot be combined.
+Ihr wählt **entweder** eine Folge **`--catalog-id EP-042`** **oder** **`--random`**. Beides zusammen geht nicht.
 
-Specific episode:
+Bestimmte Folge:
 
 ```text
 python -m streambox run --catalog-id EP-001
 ```
 
-Random episode from all rows that have a non-empty `youtube_longplay_url`:
+Zufallsfolge aus allen Zeilen mit nicht-leerem `youtube_longplay_url`:
 
 ```text
 python -m streambox run --random
 ```
 
-Optional fixed seed so “random” is repeatable (automation/tests):
+Optional feste Seed für reproduzierbaren „Zufall“ (Tests/Automation):
 
 ```text
 python -m streambox run --random --random-seed 12345
 ```
 
-Dry-run with a specific episode (no Twitch key needed):
+Dry-Run mit fester Folge (kein Twitch-Schlüssel nötig):
 
 ```text
 python -m streambox run --catalog-id EP-001 --dry-run
 ```
 
-Dry-run with a random pick:
+Dry-Run mit Zufallswahl:
 
 ```text
 python -m streambox run --random --dry-run
 ```
 
-**Autoplay** (`--playlist`): after each **successful** relay, starts another episode (**Ctrl+C** stops). Stops entirely if FFmpeg or yt-dlp fails.
+**Autoplay** (`--playlist`): Nach jedem **erfolgreichen** Relay startet die nächste Folge (**Strg+C** stoppt). Ende komplett, wenn FFmpeg oder yt-dlp fehlschlagen.
 
-- **`--catalog-id` + `--playlist`:** advances in **spreadsheet order** (only rows with a YouTube URL); from the **last** playable row, wraps to the **first**.
-- **`--random` + `--playlist`:** picks a **new random** playable row each time; with `--random-seed`, one RNG serves the whole marathon and picks **avoid repeating** the same episode when several exist.
+- **`--catalog-id` + `--playlist`:** Weiter in **Tabellenreihenfolge** (nur Zeilen mit YouTube-URL); von der **letzten** spielbaren Zeile zurück zur **ersten**.
+- **`--random` + `--playlist`:** Jedes Mal **neuer Zufall**; mit `--random-seed` ein RNG für den ganzen Marathon, Wiederholungen der gleichen Folge werden vermieden, sobald mehrere existieren.
 
 ```text
 python -m streambox run --catalog-id EP-010 --playlist
 python -m streambox run --random --playlist
 ```
 
-Ignored during `--dry-run` (dry-run stays a single preview).
+Bei `--dry-run` wird `--playlist` ignoriert (nur eine Vorschau).
 
-Relay mode:
+Relay-Modus:
 
-- **`pipe` (default):** stream-through.
-- **`file`:** download to `%TEMP%\mmm-tv-streambox`, then stream (often more stable pacing).
+- **`pipe` (Standard):** Stream-Through.
+- **`file`:** Download nach `%TEMP%\mmm-tv-streambox`, dann Stream (oft stabileres Timing).
 
-Per run:
+Pro Lauf:
 
 ```text
 python -m streambox run --catalog-id EP-001 --relay-mode file
@@ -331,65 +331,86 @@ python -m streambox run --random --relay-mode file
 python -m streambox run --catalog-id EP-001 --playlist --relay-mode file
 ```
 
-Other CSV location:
+Andere CSV-Datei:
 
 ```text
-python -m streambox run --catalog-id EP-001 --catalog-path C:\path\to\vod_index.csv
+python -m streambox run --catalog-id EP-001 --catalog-path C:\pfad\zu\vod_index.csv
 ```
 
 ```text
-python -m streambox run --random --catalog-path C:\path\to\vod_index.csv
+python -m streambox run --random --catalog-path C:\pfad\zu\vod_index.csv
 ```
 
----
+**Ausgabeauflösung** (FFmpeg skaliert auf diese Höhe; Breite wird proportional berechnet):
 
-## Configuration (environment variables)
+| Preset | Höhe (px) |
+|--------|-----------|
+| 144p | 144 |
+| 240p | 240 |
+| 360p | 360 |
+| 480p | 480 |
+| **720p** | **720** (Standard) |
+| 1080p | 1080 |
 
-| Variable | Description |
-|----------|-------------|
-| `TWITCH_STREAM_KEY` | Required for live relay (not for `--dry-run`) |
-| `TWITCH_CLIENT_ID` | Twitch Developer app Client ID (`Modify Channel`) |
-| `TWITCH_ACCESS_TOKEN` | User OAuth token with `channel:manage:broadcast` (keep secret like the stream key) |
-| `TWITCH_BROADCASTER_ID` | Optional numeric id—if omitted, resolved from token via `/helix/users` |
-| `TWITCH_GAME_ID` | Optional category / game id sent with `PATCH /helix/channels` |
-| `TWITCH_API_STRICT` | If true, relay **abort** when Helix PATCH fails (`true` / `false`) |
-| `TWITCH_TITLE_TEMPLATE` | Overrides default title recipe; placeholders below |
-| `TWITCH_GO_LIVE_NOTIFICATION_TEMPLATE` | Overrides default go-live promo text (file + stderr) |
-| `TWITCH_TITLE_MAX_CHARS` | Title clamp length (default 140—Twitch’s limit band) |
-| `TWITCH_GO_LIVE_NOTIFICATION_MAX_CHARS` | Promo text clamp (default 420) |
-| `TWITCH_PROMO_OUTPUT_PATH` | Where to write `last_twitch_promo.txt` (default: temp dir) |
-| `RELAY_MODE` | `pipe` (default) or `file` |
-| `CATALOG_PATH` | Default `source/vod_index.csv` (relative to where you run the command unless you pass `--catalog-path`) |
-| `SOURCE_URL` | If set, **overrides** the CSV URL (testing only—remove when done) |
-| `TWITCH_RTMP_BASE` | Default `rtmp://live.twitch.tv/app`; full URL is base + `/` + your stream key |
+Pro Lauf (überschreibt `.env`):
 
-See [`.env.example`](.env.example) for optional encoding tweaks (`VIDEO_BITRATE`, `STREAMBOX_MAX_HEIGHT`, etc.).
+```text
+python -m streambox run --catalog-id EP-001 --resolution 480
+python -m streambox run --random --resolution 1080
+```
 
-**Tuning:** If the PC cannot keep up, lower `VIDEO_BITRATE`, `OUTPUT_FPS`, or `STREAMBOX_MAX_HEIGHT`.
+Dauerhaft in `.env`: `STREAMBOX_MAX_HEIGHT=480` (oder `720p` — das `p` ist optional). **`0`** oder **`off`**: keine Skalierung (Quellauflösung von YouTube, sofern FFmpeg sie verarbeiten kann).
 
 ---
 
-## Exit codes
+## Konfiguration (Umgebungsvariablen)
 
-| Code | Meaning |
-|------|---------|
-| `0` | Success |
-| `1` | Config / catalog error |
-| `2` | `yt-dlp` failure |
-| `3` | FFmpeg failure |
+| Variable | Beschreibung |
+|----------|--------------|
+| `TWITCH_STREAM_KEY` | Pflicht für Live-Relay (nicht bei `--dry-run`) |
+| `TWITCH_CLIENT_ID` | Client-ID der Twitch-Developer-App (`Modify Channel`) |
+| `TWITCH_ACCESS_TOKEN` | User-OAuth-Token mit `channel:manage:broadcast` (geheim wie der Stream-Schlüssel) |
+| `TWITCH_BROADCASTER_ID` | Optional numerische ID — sonst Auflösung über Token mit `/helix/users` |
+| `TWITCH_GAME_ID` | Optional Kategorie-/Spiel-ID für `PATCH /helix/channels` |
+| `TWITCH_API_STRICT` | Bei `true` bricht der Relay ab, wenn Helix-PATCH fehlschlägt (`true` / `false`) |
+| `TWITCH_TITLE_TEMPLATE` | Überschreibt Standard-Titelvorlage; Platzhalter siehe unten |
+| `TWITCH_GO_LIVE_NOTIFICATION_TEMPLATE` | Überschreibt Standard-Promotext (Datei + stderr) |
+| `TWITCH_TITLE_MAX_CHARS` | Maximale Titellänge (Standard 140 — typische Twitch-Grenze) |
+| `TWITCH_GO_LIVE_NOTIFICATION_MAX_CHARS` | Maximale Promo-Länge (Standard 420) |
+| `TWITCH_PROMO_OUTPUT_PATH` | Wo `last_twitch_promo.txt` landet (Standard: Temp-Ordner) |
+| `RELAY_MODE` | `pipe` (Standard) oder `file` |
+| `CATALOG_PATH` | Standard `source/vod_index.csv` (relativ zum Arbeitsverzeichnis, außer `--catalog-path`) |
+| `SOURCE_URL` | Setzen **überschreibt** die CSV-URL (nur Tests — danach wieder entfernen) |
+| `TWITCH_RTMP_BASE` | Standard `rtmp://live.twitch.tv/app`; volle URL ist Basis + `/` + Stream-Schlüssel |
+| `STREAMBOX_MAX_HEIGHT` | Ausgabehöhe: `144`, `240`, `360`, `480`, `720` (Standard), `1080`; `0`/`off` = keine Skalierung |
+
+Optionale Encoding-Parameter in [`.env.example`](.env.example) (`VIDEO_BITRATE`, `FFMPEG_PRESET`, usw.).
+
+**Tuning:** Wenn der PC nicht mithält: niedrigere Auflösung (`STREAMBOX_MAX_HEIGHT=360` oder `--resolution 360`), `VIDEO_BITRATE` oder `OUTPUT_FPS` senken.
 
 ---
 
-## Source catalog (`source/`)
+## Exit-Codes
 
-**File:** `source/vod_index.csv`
+| Code | Bedeutung |
+|------|-----------|
+| `0` | Erfolg |
+| `1` | Konfigurations- / Katalogfehler |
+| `2` | `yt-dlp`-Fehler |
+| `3` | FFmpeg-Fehler |
 
-| Column | Description |
-|--------|-------------|
-| `catalog_id` | e.g. `EP-001` (what you pass to `--catalog-id`) |
-| `title` | Episode title |
-| `youtube_longplay_url` | Source video for yt-dlp |
-| Other columns | Wiki / downloads / authors (for humans and future features) |
+---
+
+## Quell-Katalog (`source/`)
+
+**Datei:** `source/vod_index.csv`
+
+| Spalte | Beschreibung |
+|--------|--------------|
+| `catalog_id` | z. B. `EP-001` (Argument für `--catalog-id`) |
+| `title` | Episodentitel |
+| `youtube_longplay_url` | Quellvideo für yt-dlp |
+| Weitere Spalten | Wiki / Downloads / Autoren (für Menschen und spätere Features) |
 
 ---
 
@@ -402,45 +423,45 @@ pytest tests/
 
 ---
 
-## Security
+## Sicherheit
 
-- Never share your **stream key**, **OAuth access token**, or commit a `.env` that contains them.
-- The tool avoids printing your full Twitch URL with the key visible.
-
----
-
-## Platform checklist
-
-Follow **Twitch’s** rules for your channel (title, category, unattended streams, rebroadcast policies, etc.). This software only sends video; **you** choose what goes live.
+- **Stream-Schlüssel**, **OAuth-Access-Token** und `.env` mit echten Werten **niemals** teilen oder committen.
+- Das Tool gibt die vollständige Twitch-URL mit sichtbarem Schlüssel möglichst nicht aus.
 
 ---
 
-## Deployment notes
+## Plattform-Checkliste
 
-- **Home PC / NAS / VPS:** good for long runs and wired upload.
-- **Cloud containers:** possible, but realtime encoding needs enough CPU and a stable egress path.
+Haltet euch an die **Twitch-Regeln** für euren Kanal (Titel, Kategorie, unbeaufsichtigte Streams, Wiederholungs-/Rebroadcast-Richtlinien usw.). Diese Software sendet nur Video; **ihr** entscheidet, was live geht.
+
+---
+
+## Hinweise zum Betrieb
+
+- **Heim-PC / NAS / VPS:** gut für lange Läufe und kabelgebundenen Upload.
+- **Cloud-Container:** möglich, aber Echtzeit-Encoding braucht CPU und stabile Ausgangsanbindung.
 
 ---
 
 ## Roadmap
 
 - [x] CLI + CSV + `pipe` / `file`
-- [x] CSV-driven **stream title** (+ optional Helix PATCH) and **go-live promo** file
-- [x] **Autoplay marathon** `--playlist` (sequential CSV order or chained random picks)
-- [ ] Saved cursor / scheduling windows (`PLAN.md`)
-- [ ] (If Twitch publishes it) follower go-live notification REST parity
+- [x] CSV-gesteuerter **Streamtitel** (+ optional Helix-PATCH) und **Go-Live-Promo**-Datei
+- [x] **Autoplay-Marathon** `--playlist` (CSV-Reihenfolge oder verkettete Zufallswahlen)
+- [ ] Gespeicherter Cursor / Planungsfenster (`PLAN.md`)
+- [ ] (Falls Twitch es anbietet) REST-Parität für Follower-Go-Live-Benachrichtigung
 - [ ] Dockerfile / Compose
-- [ ] Optional hardware encoders (NVENC / AMF / QSV)
+- [ ] Optionale Hardware-Encoder (NVENC / AMF / QSV)
 
 ---
 
-## License
+## Lizenz
 
-Add a `LICENSE` file when you settle how this repository is shared.
+Legt eine `LICENSE`-Datei an, wenn ihr festlegt, wie dieses Repository geteilt wird.
 
 ---
 
-## Related links
+## Links
 
 - [FFmpeg](https://ffmpeg.org/)
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp)

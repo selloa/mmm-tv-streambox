@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
+from streambox.resolution import DEFAULT_RESOLUTION_HEIGHT, parse_stream_height
+
 RelayMode = Literal["pipe", "file"]
 
 
@@ -98,11 +100,17 @@ def load_settings(*, require_stream_key: bool = True) -> Settings:
     fps = _env_int("OUTPUT_FPS", 30) or 30
     gop_s = _env_int("GOP_SECONDS", 2) or 2
 
-    mh = _env_int("STREAMBOX_MAX_HEIGHT", 720)
-    if mh is not None and mh <= 0:
-        max_height: int | None = None
+    mh_raw = os.environ.get("STREAMBOX_MAX_HEIGHT")
+    if mh_raw is None or not mh_raw.strip():
+        max_height: int | None = DEFAULT_RESOLUTION_HEIGHT
     else:
-        max_height = mh
+        try:
+            max_height = parse_stream_height(mh_raw.strip(), default=None)
+        except ValueError as e:
+            raise ConfigError(
+                f"STREAMBOX_MAX_HEIGHT: {e}. "
+                f"Set 0 or off to disable scaling."
+            ) from e
 
     fmt = (
         os.environ.get("YT_DLP_FORMAT")

@@ -13,6 +13,7 @@ from typing import Callable
 from streambox.catalog import Episode
 from streambox.config import Settings, redact_rtmp, redact_secrets, rtmp_destination
 from streambox.ffmpeg_args import build_ffmpeg_args_file, build_ffmpeg_args_pipe
+from streambox.resolution import format_stream_height
 from streambox.stream_promo import emit_stream_promo
 from streambox.youtube_url import canonical_youtube_url
 from streambox.yt_dlp_args import build_ytdlp_download_args
@@ -64,6 +65,7 @@ def print_dry_run(
     print(f"catalog_id={episode.catalog_id}", file=sys.stderr)
     print(f"title={episode.title}", file=sys.stderr)
     print(f"relay_mode={relay_mode}", file=sys.stderr)
+    print(f"output_resolution={format_stream_height(settings.max_height)}", file=sys.stderr)
     print(f"source_url={url}", file=sys.stderr)
     print(f"rtmp_destination={dest}", file=sys.stderr)
 

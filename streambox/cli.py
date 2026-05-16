@@ -24,6 +24,11 @@ from streambox.catalog import (
 )
 from streambox.config import ConfigError, load_settings
 from streambox.relay import EXIT_CONFIG, run_relay
+from streambox.resolution import (
+    RESOLUTION_HEIGHTS,
+    parse_stream_height,
+    resolution_choices_label,
+)
 
 
 def _bootstrap_env() -> None:
@@ -93,6 +98,17 @@ def main(argv: list[str] | None = None) -> None:
             "sequential CSV order wrapping from --catalog-id, or another random episode from --random"
         ),
     )
+    res_choices = [str(h) for h in RESOLUTION_HEIGHTS] + ["off"]
+    run_p.add_argument(
+        "--resolution",
+        choices=res_choices,
+        default=None,
+        metavar="HEIGHT",
+        help=(
+            f"Output height for FFmpeg scaling ({resolution_choices_label()}); "
+            f"default 720p or STREAMBOX_MAX_HEIGHT in .env; off = no scaling"
+        ),
+    )
 
     args = parser.parse_args(argv)
 
@@ -124,6 +140,14 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.catalog_path is not None:
         settings = replace(settings, catalog_path=args.catalog_path)
+
+    if args.resolution is not None:
+        try:
+            max_height = parse_stream_height(args.resolution, default=None)
+        except ValueError as e:
+            print(str(e), file=sys.stderr)
+            raise SystemExit(EXIT_CONFIG)
+        settings = replace(settings, max_height=max_height)
 
     catalog_file = _resolve_catalog_path(Path(settings.catalog_path))
     try:
